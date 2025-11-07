@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "upload-area",
+      "description": "Default image for the upload area",
+      "imageUrl": "https://images.unsplash.com/photo-1681371082908-e2c77d3de093?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxyZWN5Y2xlJTIwc3ltYm9sfGVufDB8fHx8MTc2MjUwMTcxN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "recycle symbol"
+    },
+    {
+      "id": "sample-bottle",
+      "description": "Sample plastic bottle",
+      "imageUrl": "https://images.unsplash.com/photo-1655079343782-f0fc4704753e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwbGFzdGljJTIwYm90dGxlfGVufDB8fHx8MTc2MjQ2ODczMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "plastic bottle"
+    },
+    {
+      "id": "sample-can",
+      "description": "Sample aluminum can",
+      "imageUrl": "https://images.unsplash.com/photo-1701055941867-bde7149645d6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxhbHVtaW51bSUyMGNhbnxlbnwwfHx8fDE3NjI1MDE3MTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "aluminum can"
+    },
+    {
+      "id": "sample-box",
+      "description": "Sample cardboard box",
+      "imageUrl": "https://images.unsplash.com/photo-1577705998148-6da4f3963bc8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjYXJkYm9hcmQlMjBib3h8ZW58MHx8fHwxNzYyNDgyMDgwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cardboard box"
+    }
+  ]
 }
