@@ -10,10 +10,39 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import AnalysisResults from '@/components/analysis-results';
 import EcoTips from '@/components/eco-tips';
-import { Camera, Loader2, Upload, RefreshCw, Aperture } from 'lucide-react';
+import { Camera, Loader2, Upload, RefreshCw, Aperture, Crop } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import ReactCrop, { centerCrop, makeAspectCrop, type Crop as CropType } from 'react-image-crop';
+import 'react-image-crop/dist/ReactCrop.css';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
 
 const uploadPlaceholder = PlaceHolderImages.find(p => p.id === 'upload-area');
+
+function centerAspectCrop(
+  mediaWidth: number,
+  mediaHeight: number,
+  aspect: number,
+) {
+  return centerCrop(
+    makeAspectCrop(
+      {
+        unit: '%',
+        width: 90,
+      },
+      aspect,
+      mediaWidth,
+      mediaHeight,
+    ),
+    mediaWidth,
+    mediaHeight,
+  );
+}
 
 export default function ImageAnalyzer() {
   const [file, setFile] = useState<File | null>(null);
@@ -23,10 +52,14 @@ export default function ImageAnalyzer() {
   const [ecoTips, setEcoTips] = useState<ProvideEcoRecommendationsOutput | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | undefined>(undefined);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const [isCropping, setIsCropping] = useState(false);
+  const [crop, setCrop] = useState<CropType>();
+  const [aspect, setAspect] = useState<number | undefined>(16 / 9);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const cropImageRef = useRef<HTMLImageElement>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -62,11 +95,11 @@ export default function ImageAnalyzer() {
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
     if (selectedFile) {
-      setFile(selectedFile);
-      setPreviewUrl(URL.createObjectURL(selectedFile));
       setAnalysisResult(null);
       setEcoTips(null);
       setIsCameraOpen(false);
+      setPreviewUrl(URL.createObjectURL(selectedFile));
+      setIsCropping(true);
     }
   };
 
@@ -85,20 +118,66 @@ export default function ImageAnalyzer() {
   const handleCapture = () => {
     if (videoRef.current && canvasRef.current) {
       const video = videoRef.current;
-      const canvas = canvasRef.current;
+      const canvas = canvas.current;
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
       const context = canvas.getContext('2d');
       context?.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
-      canvas.toBlob((blob) => {
-        if (blob) {
-          const capturedFile = new File([blob], 'capture.jpg', { type: 'image/jpeg' });
-          setFile(capturedFile);
-          setPreviewUrl(URL.createObjectURL(capturedFile));
-          setIsCameraOpen(false);
-        }
-      }, 'image/jpeg');
+      const dataUrl = canvas.toDataURL('image/jpeg');
+      setPreviewUrl(dataUrl);
+      setIsCameraOpen(false);
+      setIsCropping(true);
     }
+  };
+
+  function onImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
+    const { width, height } = e.currentTarget;
+    setCrop(centerAspectCrop(width, height, aspect || 16 / 9));
+  }
+
+  const handleCropConfirm = async () => {
+    const image = cropImageRef.current;
+    if (!image || !crop) {
+      return;
+    }
+
+    const canvas = document.createElement('canvas');
+    const scaleX = image.naturalWidth / image.width;
+    const scaleY = image.naturalHeight / image.height;
+    canvas.width = crop.width * scaleX;
+    canvas.height = crop.height * scaleY;
+    const ctx = canvas.getContext('2d');
+
+    if (!ctx) {
+      throw new Error('No 2d context');
+    }
+    
+    ctx.drawImage(
+      image,
+      crop.x * scaleX,
+      crop.y * scaleY,
+      crop.width * scaleX,
+      crop.height * scaleY,
+      0,
+      0,
+      crop.width * scaleX,
+      crop.height * scaleY,
+    );
+
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        console.error('Canvas is empty');
+        return;
+      }
+      const croppedFile = new File([blob], 'cropped-capture.jpg', { type: 'image/jpeg' });
+      setFile(croppedFile);
+      // Clean up previous object URL to avoid memory leaks
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+      setPreviewUrl(URL.createObjectURL(croppedFile));
+      setIsCropping(false);
+    }, 'image/jpeg');
   };
 
   const toBase64 = (file: File): Promise<string> =>
@@ -151,106 +230,147 @@ export default function ImageAnalyzer() {
     setAnalysisResult(null);
     setEcoTips(null);
     setIsCameraOpen(false);
+    setIsCropping(false);
+    setCrop(undefined);
   }
 
   return (
-    <Card className="w-full">
-      <CardContent className="p-6">
-        <div className="grid gap-6">
-          <div className="relative aspect-video w-full overflow-hidden rounded-lg border-2 border-dashed border-muted-foreground/30 flex items-center justify-center bg-secondary/30">
-            {isCameraOpen ? (
-               <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-            ) : previewUrl ? (
-              <Image
-                src={previewUrl}
-                alt="Image preview"
-                fill
-                className="object-contain"
-              />
-            ) : (
-              uploadPlaceholder && (
-                <div className="text-center text-muted-foreground flex flex-col items-center gap-2">
-                   <Upload className="w-10 h-10" />
-                  <p>Upload an image to get started</p>
-                </div>
-              )
+    <>
+      <Card className="w-full">
+        <CardContent className="p-6">
+          <div className="grid gap-6">
+            <div className="relative aspect-video w-full overflow-hidden rounded-lg border-2 border-dashed border-muted-foreground/30 flex items-center justify-center bg-secondary/30">
+              {isCameraOpen ? (
+                 <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+              ) : previewUrl && !isCropping ? (
+                <Image
+                  src={previewUrl}
+                  alt="Image preview"
+                  fill
+                  className="object-contain"
+                />
+              ) : (
+                uploadPlaceholder && (
+                  <div className="text-center text-muted-foreground flex flex-col items-center gap-2">
+                     <Upload className="w-10 h-10" />
+                    <p>Upload an image to get started</p>
+                  </div>
+                )
+              )}
+              <canvas ref={canvasRef} className="hidden" />
+            </div>
+            {hasCameraPermission === false && !isCameraOpen && (
+              <Alert variant="destructive">
+                <AlertTitle>Camera Access Denied</AlertTitle>
+                <AlertDescription>
+                  To use the camera, you'll need to grant permission in your browser settings.
+                </AlertDescription>
+              </Alert>
             )}
-            <canvas ref={canvasRef} className="hidden" />
-          </div>
-          {hasCameraPermission === false && !isCameraOpen && (
-            <Alert variant="destructive">
-              <AlertTitle>Camera Access Denied</AlertTitle>
-              <AlertDescription>
-                To use the camera, you'll need to grant permission in your browser settings.
-              </AlertDescription>
-            </Alert>
-          )}
 
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={handleFileChange}
-            accept="image/*"
-            className="hidden"
-          />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {isCameraOpen ? (
-              <>
-                <Button variant="outline" onClick={handleCameraToggle}>
-                  <Upload className="mr-2" />
-                  Switch to Upload
-                </Button>
-                <Button onClick={handleCapture}>
-                  <Aperture className="mr-2" />
-                  Capture
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button variant="outline" onClick={handleUploadClick}>
-                  <Upload className="mr-2" />
-                  Upload Image
-                </Button>
-                <Button variant="outline" onClick={handleCameraToggle}>
-                  <Camera className="mr-2" />
-                   {isCameraOpen ? 'Close Camera' : 'Use Camera'}
-                </Button>
-              </>
-            )}
-            <Button onClick={handleAnalyze} disabled={isLoading || !file}>
-              {isLoading ? (
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileChange}
+              accept="image/*"
+              className="hidden"
+            />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {isCameraOpen ? (
                 <>
-                  <Loader2 className="mr-2 animate-spin" />
-                  Analyzing...
+                  <Button variant="outline" onClick={handleCameraToggle}>
+                    <Upload className="mr-2" />
+                    Switch to Upload
+                  </Button>
+                  <Button onClick={handleCapture}>
+                    <Aperture className="mr-2" />
+                    Capture
+                  </Button>
                 </>
               ) : (
-                'Analyze'
+                <>
+                  <Button variant="outline" onClick={handleUploadClick}>
+                    <Upload className="mr-2" />
+                    Upload Image
+                  </Button>
+                  <Button variant="outline" onClick={handleCameraToggle}>
+                    <Camera className="mr-2" />
+                     {isCameraOpen ? 'Close Camera' : 'Use Camera'}
+                  </Button>
+                </>
               )}
-            </Button>
-          </div>
-          
-          {(analysisResult || file) && !isLoading && (
-              <Button variant="ghost" onClick={reset} className="w-full md:w-auto md:justify-self-center">
-                <RefreshCw className="mr-2" />
-                Start Over
+              <Button onClick={handleAnalyze} disabled={isLoading || !file}>
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 animate-spin" />
+                    Analyzing...
+                  </>
+                ) : (
+                  'Analyze'
+                )}
               </Button>
-          )}
+            </div>
+            
+            {(analysisResult || file) && !isLoading && (
+                <Button variant="ghost" onClick={reset} className="w-full md:w-auto md:justify-self-center">
+                  <RefreshCw className="mr-2" />
+                  Start Over
+                </Button>
+            )}
 
-          {isLoading && (
-            <div className="flex flex-col items-center justify-center gap-4 p-8">
-              <Loader2 className="h-12 w-12 animate-spin text-primary" />
-              <p className="text-muted-foreground">AI is analyzing your item...</p>
+            {isLoading && (
+              <div className="flex flex-col items-center justify-center gap-4 p-8">
+                <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                <p className="text-muted-foreground">AI is analyzing your item...</p>
+              </div>
+            )}
+
+            {analysisResult && (
+              <div className="grid gap-6 pt-4">
+                <AnalysisResults result={analysisResult} />
+                {ecoTips && <EcoTips tips={ecoTips} />}
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Dialog open={isCropping} onOpenChange={setIsCropping}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>Crop Image</DialogTitle>
+          </DialogHeader>
+          {previewUrl && (
+            <div className="flex justify-center items-center">
+               <ReactCrop
+                crop={crop}
+                onChange={(_, percentCrop) => setCrop(percentCrop)}
+                aspect={aspect}
+               >
+                 <Image
+                   ref={cropImageRef}
+                   src={previewUrl}
+                   alt="Crop preview"
+                   width={800}
+                   height={450}
+                   onLoad={onImageLoad}
+                   className='max-h-[70vh] object-contain'
+                 />
+               </ReactCrop>
             </div>
           )}
-
-          {analysisResult && (
-            <div className="grid gap-6 pt-4">
-              <AnalysisResults result={analysisResult} />
-              {ecoTips && <EcoTips tips={ecoTips} />}
-            </div>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => {
+              setIsCropping(false);
+              setPreviewUrl(null);
+            }}>Cancel</Button>
+            <Button onClick={handleCropConfirm}>
+              <Crop className="mr-2 h-4 w-4" />
+              Confirm Crop
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
