@@ -89,9 +89,9 @@ body {
 }
 
 .goog-te-gadget-simple {
-  @apply bg-transparent border-0 p-0 m-0;
+  @apply bg-transparent border-0 p-0 m-0 w-full h-full;
 }
 
 .goog-te-menu-value span {
-  @apply text-foreground/60 transition-colors hover:text-foreground/80;
+  @apply hidden;
 }

@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { LayoutDashboard, LogOut, User } from 'lucide-react';
+import { LayoutDashboard, LogOut, User, Globe } from 'lucide-react';
 import { EcoScanAiLogo } from '../icons';
 import { useEffect } from 'react';
 
@@ -24,31 +24,37 @@ export default function Header() {
   const isAuthenticated = false;
 
   useEffect(() => {
-    const existingScript = document.querySelector(
-      'script[src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"]'
-    );
-
-    if (!existingScript) {
-      const addScript = document.createElement('script');
-      addScript.setAttribute(
-        'src',
-        '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
+    const addGoogleTranslateScript = () => {
+      const existingScript = document.querySelector(
+        'script[src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"]'
       );
-      document.body.appendChild(addScript);
-      (window as any).googleTranslateElementInit = () => {
-        new (window as any).google.translate.TranslateElement(
-          {
-            pageLanguage: 'en',
-            includedLanguages: 'en,hi,kn,ta,te,ml,bn,mr,gu,pa,or,as,ne,ur',
-            layout:
-              (window as any).google.translate.TranslateElement.InlineLayout
-                .SIMPLE,
-            autoDisplay: false,
-          },
-          'google_translate_element'
+
+      if (!existingScript) {
+        const addScript = document.createElement('script');
+        addScript.setAttribute(
+          'src',
+          '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
         );
-      };
-    }
+        document.body.appendChild(addScript);
+      }
+    };
+    
+    (window as any).googleTranslateElementInit = () => {
+      new (window as any).google.translate.TranslateElement(
+        {
+          pageLanguage: 'en',
+          includedLanguages: 'en,hi,kn,ta,te,ml,bn,mr,gu,pa,or,as,ne,ur',
+          layout:
+            (window as any).google.translate.TranslateElement.InlineLayout
+              .SIMPLE,
+          autoDisplay: false,
+        },
+        'google_translate_element'
+      );
+    };
+
+    addGoogleTranslateScript();
+
   }, []);
 
 
@@ -79,7 +85,10 @@ export default function Header() {
           </Link>
         </nav>
         <div className="flex items-center gap-4">
-          <div id="google_translate_element" />
+          <div className="relative" id="google_translate_wrapper">
+            <div id="google_translate_element" className="absolute top-0 right-0 opacity-0 w-full h-full cursor-pointer"></div>
+            <Globe className="h-6 w-6 text-foreground/60 transition-colors hover:text-foreground/80 cursor-pointer" />
+          </div>
           {isAuthenticated && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
