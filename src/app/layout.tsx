@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import Header from '@/components/layout/header';
 import { Toaster } from '@/components/ui/toaster';
 import { getCurrentLocale } from '@/locales/server';
-import I18nProvider from '@/locales/i18n-provider';
+import { I18nProviderClient } from '@/locales/client';
 
 const ptSans = PT_Sans({
   subsets: ['latin'],
@@ -26,7 +26,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const locale = await getCurrentLocale();
+  const locale = getCurrentLocale();
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
@@ -40,13 +40,13 @@ export default async function RootLayout({
           ptSans.variable
         )}
       >
-        <I18nProvider locale={locale}>
+        <I18nProviderClient locale={locale}>
           <div className="relative flex min-h-screen flex-col">
             <Header />
             <main className="flex-1">{children}</main>
           </div>
           <Toaster />
-        </I18nProvider>
+        </I18nProviderClient>
       </body>
     </html>
   );
