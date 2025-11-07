@@ -43,7 +43,7 @@ export default function Header() {
           </Link>
         </nav>
         <div className="flex items-center gap-4">
-          {isAuthenticated ? (
+          {isAuthenticated && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-8 w-8 rounded-full">
@@ -74,8 +74,6 @@ export default function Header() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          ) : (
-            <Button variant="outline">Sign In</Button>
           )}
         </div>
       </div>
