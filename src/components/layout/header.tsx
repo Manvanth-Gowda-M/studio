@@ -43,6 +43,7 @@ export default function Header() {
           </Link>
         </nav>
         <div className="flex items-center gap-4">
+          <div id="google_translate_element"></div>
           {isAuthenticated && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
