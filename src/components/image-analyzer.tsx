@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, type ChangeEvent } from 'react';
+import { useState, useRef, type ChangeEvent, useEffect } from 'react';
 import Image from 'next/image';
 import { analyzeProductImage, type AnalyzeProductImageOutput } from '@/ai/flows/analyze-product-image';
 import { provideEcoRecommendations, type ProvideEcoRecommendationsOutput } from '@/ai/flows/provide-eco-recommendations';
@@ -10,7 +10,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import AnalysisResults from '@/components/analysis-results';
 import EcoTips from '@/components/eco-tips';
-import { Camera, Loader2, Upload } from 'lucide-react';
+import { Camera, Loader2, Upload, RefreshCw, Aperture } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
 const uploadPlaceholder = PlaceHolderImages.find(p => p.id === 'upload-area');
 
@@ -20,8 +21,43 @@ export default function ImageAnalyzer() {
   const [isLoading, setIsLoading] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<AnalyzeProductImageOutput | null>(null);
   const [ecoTips, setEcoTips] = useState<ProvideEcoRecommendationsOutput | null>(null);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | undefined>(undefined);
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (isCameraOpen) {
+      const getCameraPermission = async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+          setHasCameraPermission(true);
+        } catch (error) {
+          console.error('Error accessing camera:', error);
+          setHasCameraPermission(false);
+          toast({
+            variant: 'destructive',
+            title: 'Camera Access Denied',
+            description: 'Please enable camera permissions in your browser settings.',
+          });
+          setIsCameraOpen(false);
+        }
+      };
+      getCameraPermission();
+    } else {
+      if (videoRef.current?.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+        videoRef.current.srcObject = null;
+      }
+    }
+  }, [isCameraOpen, toast]);
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
@@ -30,11 +66,39 @@ export default function ImageAnalyzer() {
       setPreviewUrl(URL.createObjectURL(selectedFile));
       setAnalysisResult(null);
       setEcoTips(null);
+      setIsCameraOpen(false);
     }
   };
 
   const handleUploadClick = () => {
     fileInputRef.current?.click();
+  };
+
+  const handleCameraToggle = () => {
+    setIsCameraOpen(prev => !prev);
+    setFile(null);
+    setPreviewUrl(null);
+    setAnalysisResult(null);
+    setEcoTips(null);
+  }
+
+  const handleCapture = () => {
+    if (videoRef.current && canvasRef.current) {
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const context = canvas.getContext('2d');
+      context?.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+      canvas.toBlob((blob) => {
+        if (blob) {
+          const capturedFile = new File([blob], 'capture.jpg', { type: 'image/jpeg' });
+          setFile(capturedFile);
+          setPreviewUrl(URL.createObjectURL(capturedFile));
+          setIsCameraOpen(false);
+        }
+      }, 'image/jpeg');
+    }
   };
 
   const toBase64 = (file: File): Promise<string> =>
@@ -81,12 +145,22 @@ export default function ImageAnalyzer() {
     }
   };
 
+  const reset = () => {
+    setFile(null);
+    setPreviewUrl(null);
+    setAnalysisResult(null);
+    setEcoTips(null);
+    setIsCameraOpen(false);
+  }
+
   return (
     <Card className="w-full">
       <CardContent className="p-6">
         <div className="grid gap-6">
-          <div className="relative aspect-video w-full overflow-hidden rounded-lg border-2 border-dashed border-muted-foreground/30 flex items-center justify-center">
-            {previewUrl ? (
+          <div className="relative aspect-video w-full overflow-hidden rounded-lg border-2 border-dashed border-muted-foreground/30 flex items-center justify-center bg-secondary/30">
+            {isCameraOpen ? (
+               <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+            ) : previewUrl ? (
               <Image
                 src={previewUrl}
                 alt="Image preview"
@@ -101,7 +175,17 @@ export default function ImageAnalyzer() {
                 </div>
               )
             )}
+            <canvas ref={canvasRef} className="hidden" />
           </div>
+          {hasCameraPermission === false && !isCameraOpen && (
+            <Alert variant="destructive">
+              <AlertTitle>Camera Access Denied</AlertTitle>
+              <AlertDescription>
+                To use the camera, you'll need to grant permission in your browser settings.
+              </AlertDescription>
+            </Alert>
+          )}
+
           <input
             type="file"
             ref={fileInputRef}
@@ -110,14 +194,29 @@ export default function ImageAnalyzer() {
             className="hidden"
           />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Button variant="outline" onClick={handleUploadClick}>
-              <Upload className="mr-2" />
-              Upload Image
-            </Button>
-            <Button variant="outline" disabled>
-              <Camera className="mr-2" />
-              Use Camera
-            </Button>
+            {isCameraOpen ? (
+              <>
+                <Button variant="outline" onClick={handleCameraToggle}>
+                  <Upload className="mr-2" />
+                  Switch to Upload
+                </Button>
+                <Button onClick={handleCapture}>
+                  <Aperture className="mr-2" />
+                  Capture
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="outline" onClick={handleUploadClick}>
+                  <Upload className="mr-2" />
+                  Upload Image
+                </Button>
+                <Button variant="outline" onClick={handleCameraToggle}>
+                  <Camera className="mr-2" />
+                   {isCameraOpen ? 'Close Camera' : 'Use Camera'}
+                </Button>
+              </>
+            )}
             <Button onClick={handleAnalyze} disabled={isLoading || !file}>
               {isLoading ? (
                 <>
@@ -130,6 +229,13 @@ export default function ImageAnalyzer() {
             </Button>
           </div>
           
+          {(analysisResult || file) && !isLoading && (
+              <Button variant="ghost" onClick={reset} className="w-full md:w-auto md:justify-self-center">
+                <RefreshCw className="mr-2" />
+                Start Over
+              </Button>
+          )}
+
           {isLoading && (
             <div className="flex flex-col items-center justify-center gap-4 p-8">
               <Loader2 className="h-12 w-12 animate-spin text-primary" />
