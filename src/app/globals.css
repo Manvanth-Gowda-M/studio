@@ -87,3 +87,15 @@ body {
 .goog-te-gadget-icon {
     @apply hidden !important;
 }
+
+.goog-te-gadget {
+  font-size: 0px !important;
+}
+
+.goog-te-combo {
+  @apply cursor-pointer;
+}
+
+body > .skiptranslate {
+  @apply hidden !important;
+}

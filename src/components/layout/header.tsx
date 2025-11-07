@@ -15,10 +15,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { LayoutDashboard, LogOut, User } from 'lucide-react';
+import { Globe, LayoutDashboard, LogOut, User } from 'lucide-react';
 import { EcoScanAiLogo } from '../icons';
 import { useEffect } from 'react';
-import LanguageSelector from './language-selector';
 
 export default function Header() {
   // Mock authentication state
@@ -50,6 +49,16 @@ export default function Header() {
     }
   }, []);
 
+  const handleLanguageChangeClick = () => {
+    const googleTranslateElement = document.getElementById('google_translate_element');
+    if (googleTranslateElement) {
+        const langSelect = googleTranslateElement.querySelector('.goog-te-combo') as HTMLElement | null;
+        if(langSelect){
+            langSelect.click();
+        }
+    }
+  };
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 max-w-screen-2xl items-center">
@@ -71,8 +80,10 @@ export default function Header() {
           </Link>
         </nav>
         <div className="flex items-center gap-4">
-          <LanguageSelector />
-          <div id="google_translate_element" className="hidden"></div>
+          <Button variant="ghost" size="icon" aria-label="Select Language" onClick={handleLanguageChangeClick}>
+              <Globe className="h-5 w-5 text-foreground/60 transition-colors hover:text-foreground/80" />
+          </Button>
+          <div id="google_translate_element" className="w-0 h-0 overflow-hidden"></div>
           {isAuthenticated && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
