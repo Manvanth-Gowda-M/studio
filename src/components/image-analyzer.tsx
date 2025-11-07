@@ -98,6 +98,7 @@ export default function ImageAnalyzer() {
       setAnalysisResult(null);
       setEcoTips(null);
       setIsCameraOpen(false);
+      setFile(selectedFile);
       setPreviewUrl(URL.createObjectURL(selectedFile));
       setIsCropping(true);
     }
@@ -124,9 +125,16 @@ export default function ImageAnalyzer() {
       const context = canvas.getContext('2d');
       context?.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
       const dataUrl = canvas.toDataURL('image/jpeg');
-      setPreviewUrl(dataUrl);
-      setIsCameraOpen(false);
-      setIsCropping(true);
+      
+      fetch(dataUrl)
+        .then(res => res.blob())
+        .then(blob => {
+          const capturedFile = new File([blob], "capture.jpg", { type: "image/jpeg" });
+          setFile(capturedFile);
+          setPreviewUrl(URL.createObjectURL(capturedFile));
+          setIsCameraOpen(false);
+          setIsCropping(true);
+        });
     }
   };
 
@@ -160,8 +168,8 @@ export default function ImageAnalyzer() {
       crop.height * scaleY,
       0,
       0,
-      crop.width * scaleX,
-      crop.height * scaleY,
+      canvas.width,
+      canvas.height,
     );
 
     canvas.toBlob((blob) => {
@@ -226,6 +234,9 @@ export default function ImageAnalyzer() {
 
   const reset = () => {
     setFile(null);
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+    }
     setPreviewUrl(null);
     setAnalysisResult(null);
     setEcoTips(null);
@@ -362,6 +373,10 @@ export default function ImageAnalyzer() {
           <DialogFooter>
             <Button variant="outline" onClick={() => {
               setIsCropping(false);
+              setFile(null);
+              if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+              }
               setPreviewUrl(null);
             }}>Cancel</Button>
             <Button onClick={handleCropConfirm}>
