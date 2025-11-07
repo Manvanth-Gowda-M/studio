@@ -43,13 +43,17 @@ export default function RootLayout({
           <main className="flex-1">{children}</main>
         </div>
         <Toaster />
+        <Script
+          src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
+          strategy="afterInteractive"
+        />
         <Script id="google-translate-init" strategy="afterInteractive">
           {`
             function googleTranslateElementInit() {
               new google.translate.TranslateElement(
                 {
                   pageLanguage: 'en',
-                  includedLanguages: 'hi,kn,ta,te,ml,bn,mr,gu,pa,or,as,ur,sd,ks,mai,sa,ne', 
+                  includedLanguages: 'hi,kn,ta,te,ml,bn,mr,gu,pa,or,as,ur,sd,ks,mai,sa,ne',
                   layout: google.translate.TranslateElement.InlineLayout.SIMPLE
                 },
                 'google_translate_element'
@@ -57,10 +61,6 @@ export default function RootLayout({
             }
           `}
         </Script>
-        <Script
-          src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
-          strategy="afterInteractive"
-        />
       </body>
     </html>
   );
