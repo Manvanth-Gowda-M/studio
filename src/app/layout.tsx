@@ -4,8 +4,8 @@ import './globals.css';
 import { cn } from '@/lib/utils';
 import Header from '@/components/layout/header';
 import { Toaster } from '@/components/ui/toaster';
-import { I18nProviderClient } from '@/locales/client';
 import { getCurrentLocale } from '@/locales/server';
+import I18nProvider from '@/locales/i18n-provider';
 
 const ptSans = PT_Sans({
   subsets: ['latin'],
@@ -40,13 +40,13 @@ export default async function RootLayout({
           ptSans.variable
         )}
       >
-        <I18nProviderClient locale={locale}>
+        <I18nProvider locale={locale}>
           <div className="relative flex min-h-screen flex-col">
             <Header />
             <main className="flex-1">{children}</main>
           </div>
           <Toaster />
-        </I18nProviderClient>
+        </I18nProvider>
       </body>
     </html>
   );
