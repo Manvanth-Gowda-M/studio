@@ -6,6 +6,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useI18n } from '@/locales/client';
 import { Lightbulb, MapPin, Recycle } from 'lucide-react';
 
 type Props = {
@@ -13,10 +14,12 @@ type Props = {
 };
 
 export default function EcoTips({ tips }: Props) {
+  const t = useI18n();
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-headline text-2xl">Eco Recommendations</CardTitle>
+        <CardTitle className="font-headline text-2xl">{t('eco_tips.title')}</CardTitle>
       </CardHeader>
       <CardContent>
         <Accordion type="single" collapsible className="w-full" defaultValue='reuse-tips'>
@@ -25,7 +28,7 @@ export default function EcoTips({ tips }: Props) {
               <AccordionTrigger className="text-lg">
                 <div className="flex items-center gap-2">
                   <Lightbulb className="h-5 w-5 text-primary" />
-                  Creative Reuse Tips
+                  {t('eco_tips.reuse_tips')}
                 </div>
               </AccordionTrigger>
               <AccordionContent>
@@ -42,20 +45,20 @@ export default function EcoTips({ tips }: Props) {
              <AccordionTrigger className="text-lg">
                <div className="flex items-center gap-2">
                  <Recycle className="h-5 w-5 text-primary" />
-                 Recycling Sectors
+                 {t('eco_tips.recycling_sectors')}
                </div>
              </AccordionTrigger>
              <AccordionContent className="space-y-4">
                 <div>
-                  <h4 className='font-semibold'>Household</h4>
+                  <h4 className='font-semibold'>{t('eco_tips.household')}</h4>
                   <p className="text-base text-muted-foreground">{tips.recyclingSectors.household}</p>
                 </div>
                 <div>
-                  <h4 className='font-semibold'>Industrial</h4>
+                  <h4 className='font-semibold'>{t('eco_tips.industrial')}</h4>
                   <p className="text-base text-muted-foreground">{tips.recyclingSectors.industrial}</p>
                 </div>
                 <div>
-                  <h4 className='font-semibold'>Other</h4>
+                  <h4 className='font-semibold'>{t('eco_tips.other')}</h4>
                   <p className="text-base text-muted-foreground">{tips.recyclingSectors.other}</p>
                 </div>
              </AccordionContent>
@@ -66,7 +69,7 @@ export default function EcoTips({ tips }: Props) {
               <AccordionTrigger className="text-lg">
                 <div className="flex items-center gap-2">
                   <MapPin className="h-5 w-5 text-primary" />
-                  Recycling Center Info
+                  {t('eco_tips.recycling_center_info')}
                 </div>
               </AccordionTrigger>
               <AccordionContent>

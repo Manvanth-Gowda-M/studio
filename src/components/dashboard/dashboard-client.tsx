@@ -1,8 +1,9 @@
 'use client';
 
-import { BarChart, PieChart, DonutChart } from '@tremor/react';
+import { BarChart, DonutChart } from '@tremor/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Recycle, BarChart3, PieChart as PieIcon, ArrowUp } from 'lucide-react';
+import { useI18n } from '@/locales/client';
 
 const scansData = [
   { date: 'Mon', Scans: 12 },
@@ -14,12 +15,14 @@ const scansData = [
   { date: 'Sun', Scans: 19 },
 ];
 
-const itemsData = [
-  { name: 'Recyclable', value: 78, color: 'hsl(var(--chart-1))' },
-  { name: 'Non-Recyclable', value: 22, color: 'hsl(var(--chart-2))' },
-];
-
 export default function DashboardClient() {
+  const t = useI18n();
+
+  const itemsData = [
+    { name: t('dashboard.recyclable'), value: 78, color: 'hsl(var(--chart-1))' },
+    { name: t('dashboard.non_recyclable'), value: 22, color: 'hsl(var(--chart-2))' },
+  ];
+  
   const valueFormatter = (number: number) =>
     `${new Intl.NumberFormat('us').format(number).toString()}`;
   
@@ -28,27 +31,27 @@ export default function DashboardClient() {
       {/* Stat Cards */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Total CO₂ Saved</CardTitle>
+          <CardTitle className="text-sm font-medium">{t('dashboard.total_co2_saved')}</CardTitle>
           <Recycle className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">12.8 kg</div>
-          <p className="text-xs text-muted-foreground">+2.1 kg from last month</p>
+          <p className="text-xs text-muted-foreground">+2.1 kg {t('dashboard.from_last_month')}</p>
         </CardContent>
       </Card>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Total Scans</CardTitle>
+          <CardTitle className="text-sm font-medium">{t('dashboard.total_scans')}</CardTitle>
           <BarChart3 className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">117</div>
-          <p className="text-xs text-muted-foreground">+32 from last month</p>
+          <p className="text-xs text-muted-foreground">+32 {t('dashboard.from_last_month')}</p>
         </CardContent>
       </Card>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Recyclable Rate</CardTitle>
+          <CardTitle className="text-sm font-medium">{t('dashboard.recyclable_rate')}</CardTitle>
           <PieIcon className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
@@ -56,7 +59,7 @@ export default function DashboardClient() {
           <p className="text-xs text-muted-foreground">
             <span className="flex items-center text-green-600">
               <ArrowUp className="h-3 w-3 mr-1" />
-              +5% from last month
+              +5% {t('dashboard.from_last_month')}
             </span>
           </p>
         </CardContent>
@@ -65,7 +68,7 @@ export default function DashboardClient() {
       {/* Charts */}
       <Card className="md:col-span-2">
         <CardHeader>
-          <CardTitle>Scans per Day</CardTitle>
+          <CardTitle>{t('dashboard.scans_per_day')}</CardTitle>
         </CardHeader>
         <CardContent>
           <BarChart
@@ -82,7 +85,7 @@ export default function DashboardClient() {
       </Card>
       <Card className="md:col-span-1">
         <CardHeader>
-          <CardTitle>Item Breakdown</CardTitle>
+          <CardTitle>{t('dashboard.item_breakdown')}</CardTitle>
         </CardHeader>
         <CardContent>
             <DonutChart

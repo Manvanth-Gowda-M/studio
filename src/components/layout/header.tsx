@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Globe, LayoutDashboard, LogOut, User } from 'lucide-react';
 import { EcoScanAiLogo } from '../icons';
+import { useI18n, useChangeLocale, useCurrentLocale } from '@/locales/client';
 
 const languages = [
   { code: 'en', name: 'English' },
@@ -27,6 +28,10 @@ const languages = [
 ];
 
 export default function Header() {
+  const t = useI18n();
+  const changeLocale = useChangeLocale();
+  const currentLocale = useCurrentLocale();
+
   // Mock authentication state
   const isAuthenticated = false;
 
@@ -41,13 +46,13 @@ export default function Header() {
             href="/"
             className="text-foreground/60 transition-colors hover:text-foreground/80"
           >
-            Home
+            {t('header.home')}
           </Link>
           <Link
             href="/dashboard"
             className="text-foreground/60 transition-colors hover:text-foreground/80"
           >
-            Dashboard
+            {t('header.dashboard')}
           </Link>
         </nav>
         <div className="flex items-center gap-4">
@@ -59,10 +64,16 @@ export default function Header() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Language</DropdownMenuLabel>
+              <DropdownMenuLabel>{t('header.language')}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               {languages.map((lang) => (
-                <DropdownMenuItem key={lang.code}>{lang.name}</DropdownMenuItem>
+                <DropdownMenuItem
+                  key={lang.code}
+                  onSelect={() => changeLocale(lang.code as 'en' | 'hi' | 'kn' | 'ta' | 'te')}
+                  className={currentLocale === lang.code ? 'font-bold' : ''}
+                >
+                  {lang.name}
+                </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
@@ -81,25 +92,25 @@ export default function Header() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                <DropdownMenuLabel>{t('header.my_account')}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
                   <LayoutDashboard className="mr-2 h-4 w-4" />
-                  <span>Dashboard</span>
+                  <span>{t('header.dashboard')}</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem>
                   <User className="mr-2 h-4 w-4" />
-                  <span>Profile</span>
+                  <span>{t('header.profile')}</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
                   <LogOut className="mr-2 h-4 w-4" />
-                  <span>Log out</span>
+                  <span>{t('header.logout')}</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button variant="outline">Sign In</Button>
+            <Button variant="outline">{t('header.signin')}</Button>
           )}
         </div>
       </div>
