@@ -17,10 +17,40 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { LayoutDashboard, LogOut, User } from 'lucide-react';
 import { EcoScanAiLogo } from '../icons';
+import { useEffect } from 'react';
 
 export default function Header() {
   // Mock authentication state
   const isAuthenticated = false;
+
+  useEffect(() => {
+    const existingScript = document.querySelector(
+      'script[src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"]'
+    );
+
+    if (!existingScript) {
+      const addScript = document.createElement('script');
+      addScript.setAttribute(
+        'src',
+        '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit'
+      );
+      document.body.appendChild(addScript);
+      (window as any).googleTranslateElementInit = () => {
+        new (window as any).google.translate.TranslateElement(
+          {
+            pageLanguage: 'en',
+            includedLanguages: 'en,hi,kn,ta,te,ml,bn,mr,gu,pa,or,as,ne,ur',
+            layout:
+              (window as any).google.translate.TranslateElement.InlineLayout
+                .SIMPLE,
+            autoDisplay: false,
+          },
+          'google_translate_element'
+        );
+      };
+    }
+  }, []);
+
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -49,6 +79,7 @@ export default function Header() {
           </Link>
         </nav>
         <div className="flex items-center gap-4">
+          <div id="google_translate_element" />
           {isAuthenticated && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

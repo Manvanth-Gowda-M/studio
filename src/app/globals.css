@@ -71,13 +71,13 @@ body {
   }
 }
 
-/* Hide the default Google Translate elements we don't need */
+/* Google Translate Widget Styling */
 .goog-te-banner-frame.skiptranslate {
-  @apply hidden !important;
-}
+    @apply hidden !important;
+} 
 
 body {
-  top: 0px !important;
+    top: 0px !important; 
 }
 
 #goog-gt-tt {
@@ -85,27 +85,13 @@ body {
 }
 
 .goog-te-gadget-icon {
-    @apply hidden !important;
-}
-
-.goog-te-combo {
-  @apply cursor-pointer rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground;
-}
-
-body > .skiptranslate {
   @apply hidden !important;
 }
 
-/* Keep the language selector itself visible */
-#google_translate_element .goog-te-gadget-simple {
-  @apply border-0 bg-transparent p-0;
+.goog-te-gadget-simple {
+  @apply bg-transparent border-0 p-0 m-0;
 }
 
-#google_translate_element .goog-te-menu-value span {
-  @apply hidden;
-}
-
-#google_translate_element .goog-te-gadget-simple::after {
-  content: '🌐';
-  @apply text-2xl cursor-pointer;
+.goog-te-menu-value span {
+  @apply text-foreground/60 transition-colors hover:text-foreground/80;
 }
