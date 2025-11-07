@@ -88,14 +88,24 @@ body {
     @apply hidden !important;
 }
 
-.goog-te-gadget {
-  font-size: 0px !important;
-}
-
 .goog-te-combo {
-  @apply cursor-pointer;
+  @apply cursor-pointer rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground;
 }
 
 body > .skiptranslate {
   @apply hidden !important;
+}
+
+/* Keep the language selector itself visible */
+#google_translate_element .goog-te-gadget-simple {
+  @apply border-0 bg-transparent p-0;
+}
+
+#google_translate_element .goog-te-menu-value span {
+  @apply hidden;
+}
+
+#google_translate_element .goog-te-gadget-simple::after {
+  content: '🌐';
+  @apply text-2xl cursor-pointer;
 }

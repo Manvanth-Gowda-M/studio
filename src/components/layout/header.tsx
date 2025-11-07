@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Globe, LayoutDashboard, LogOut, User } from 'lucide-react';
+import { LayoutDashboard, LogOut, User } from 'lucide-react';
 import { EcoScanAiLogo } from '../icons';
 import { useEffect } from 'react';
 
@@ -36,28 +36,16 @@ export default function Header() {
       );
     };
 
-    if ((window as any).google && (window as any).google.translate) {
-      googleTranslateElementInit();
-    } else {
-      (window as any).googleTranslateElementInit = googleTranslateElementInit;
+    const scriptId = 'google-translate-script';
 
-      if (!document.querySelector('script[src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"]')) {
-        const addScript = document.createElement('script');
-        addScript.setAttribute('src', '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit');
-        document.body.appendChild(addScript);
-      }
+    if (!document.getElementById(scriptId)) {
+      const addScript = document.createElement('script');
+      addScript.id = scriptId;
+      addScript.src = '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+      document.body.appendChild(addScript);
+      (window as any).googleTranslateElementInit = googleTranslateElementInit;
     }
   }, []);
-
-  const handleLanguageChangeClick = () => {
-    const googleTranslateElement = document.getElementById('google_translate_element');
-    if (googleTranslateElement) {
-        const langSelect = googleTranslateElement.querySelector('.goog-te-combo') as HTMLElement | null;
-        if(langSelect){
-            langSelect.click();
-        }
-    }
-  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -80,10 +68,7 @@ export default function Header() {
           </Link>
         </nav>
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" aria-label="Select Language" onClick={handleLanguageChangeClick}>
-              <Globe className="h-5 w-5 text-foreground/60 transition-colors hover:text-foreground/80" />
-          </Button>
-          <div id="google_translate_element" className="w-0 h-0 overflow-hidden"></div>
+          <div id="google_translate_element" className="notranslate"></div>
           {isAuthenticated && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
