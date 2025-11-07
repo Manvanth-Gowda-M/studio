@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import Header from '@/components/layout/header';
 import { Toaster } from '@/components/ui/toaster';
 import { I18nProviderClient } from '@/locales/client';
-import { getLocale } from 'next-international/server';
+import { getCurrentLocale } from '@/locales/server';
 
 const ptSans = PT_Sans({
   subsets: ['latin'],
@@ -26,7 +26,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const locale = getLocale();
+  const locale = getCurrentLocale();
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
