@@ -15,23 +15,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Globe, LayoutDashboard, LogOut, User } from 'lucide-react';
+import { LayoutDashboard, LogOut, User } from 'lucide-react';
 import { EcoScanAiLogo } from '../icons';
-import { useI18n, useChangeLocale, useCurrentLocale } from '@/locales/client';
-
-const languages = [
-  { code: 'en', name: 'English' },
-  { code: 'hi', name: 'हिंदी' },
-  { code: 'kn', name: 'ಕನ್ನಡ' },
-  { code: 'ta', name: 'தமிழ்' },
-  { code: 'te', name: 'తెలుగు' },
-];
 
 export default function Header() {
-  const t = useI18n();
-  const changeLocale = useChangeLocale();
-  const currentLocale = useCurrentLocale();
-
   // Mock authentication state
   const isAuthenticated = false;
 
@@ -46,38 +33,16 @@ export default function Header() {
             href="/"
             className="text-foreground/60 transition-colors hover:text-foreground/80"
           >
-            {t('header.home')}
+            Home
           </Link>
           <Link
             href="/dashboard"
             className="text-foreground/60 transition-colors hover:text-foreground/80"
           >
-            {t('header.dashboard')}
+            Dashboard
           </Link>
         </nav>
         <div className="flex items-center gap-4">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <Globe className="h-5 w-5" />
-                <span className="sr-only">Select language</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{t('header.language')}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {languages.map((lang) => (
-                <DropdownMenuItem
-                  key={lang.code}
-                  onSelect={() => changeLocale(lang.code as 'en' | 'hi' | 'kn' | 'ta' | 'te')}
-                  className={currentLocale === lang.code ? 'font-bold' : ''}
-                >
-                  {lang.name}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
           {isAuthenticated ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -92,25 +57,25 @@ export default function Header() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>{t('header.my_account')}</DropdownMenuLabel>
+                <DropdownMenuLabel>My Account</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
                   <LayoutDashboard className="mr-2 h-4 w-4" />
-                  <span>{t('header.dashboard')}</span>
+                  <span>Dashboard</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem>
                   <User className="mr-2 h-4 w-4" />
-                  <span>{t('header.profile')}</span>
+                  <span>Profile</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
                   <LogOut className="mr-2 h-4 w-4" />
-                  <span>{t('header.logout')}</span>
+                  <span>Log out</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button variant="outline">{t('header.signin')}</Button>
+            <Button variant="outline">Sign In</Button>
           )}
         </div>
       </div>

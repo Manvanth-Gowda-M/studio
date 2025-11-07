@@ -12,12 +12,10 @@ import AnalysisResults from '@/components/analysis-results';
 import EcoTips from '@/components/eco-tips';
 import { Camera, Loader2, Upload, RefreshCw, Aperture } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import { useI18n } from '@/locales/client';
 
 const uploadPlaceholder = PlaceHolderImages.find(p => p.id === 'upload-area');
 
 export default function ImageAnalyzer() {
-  const t = useI18n();
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -45,8 +43,8 @@ export default function ImageAnalyzer() {
           setHasCameraPermission(false);
           toast({
             variant: 'destructive',
-            title: t('image_analyzer.camera_denied_title'),
-            description: t('image_analyzer.camera_denied_description'),
+            title: 'Camera Access Denied',
+            description: "To use the camera, you'll need to grant permission in your browser settings.",
           });
           setIsCameraOpen(false);
         }
@@ -59,7 +57,7 @@ export default function ImageAnalyzer() {
         videoRef.current.srcObject = null;
       }
     }
-  }, [isCameraOpen, toast, t]);
+  }, [isCameraOpen, toast]);
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
@@ -114,8 +112,8 @@ export default function ImageAnalyzer() {
   const handleAnalyze = async () => {
     if (!file) {
       toast({
-        title: t('image_analyzer.no_image_toast_title'),
-        description: t('image_analyzer.no_image_toast_description'),
+        title: 'No image selected',
+        description: 'Please upload or capture an image to analyze.',
         variant: 'destructive',
       });
       return;
@@ -138,8 +136,8 @@ export default function ImageAnalyzer() {
     } catch (error) {
       console.error(error);
       toast({
-        title: t('image_analyzer.analysis_failed_toast_title'),
-        description: t('image_analyzer.analysis_failed_toast_description'),
+        title: 'Analysis Failed',
+        description: 'There was an error analyzing the image. Please try again.',
         variant: 'destructive',
       });
     } finally {
@@ -173,7 +171,7 @@ export default function ImageAnalyzer() {
               uploadPlaceholder && (
                 <div className="text-center text-muted-foreground flex flex-col items-center gap-2">
                    <Upload className="w-10 h-10" />
-                  <p>{t('image_analyzer.upload_placeholder')}</p>
+                  <p>Upload an image to get started</p>
                 </div>
               )
             )}
@@ -181,9 +179,9 @@ export default function ImageAnalyzer() {
           </div>
           {hasCameraPermission === false && !isCameraOpen && (
             <Alert variant="destructive">
-              <AlertTitle>{t('image_analyzer.camera_denied_title')}</AlertTitle>
+              <AlertTitle>Camera Access Denied</AlertTitle>
               <AlertDescription>
-                {t('image_analyzer.camera_denied_description')}
+                To use the camera, you'll need to grant permission in your browser settings.
               </AlertDescription>
             </Alert>
           )}
@@ -200,22 +198,22 @@ export default function ImageAnalyzer() {
               <>
                 <Button variant="outline" onClick={handleCameraToggle}>
                   <Upload className="mr-2" />
-                  {t('image_analyzer.switch_to_upload')}
+                  Switch to Upload
                 </Button>
                 <Button onClick={handleCapture}>
                   <Aperture className="mr-2" />
-                  {t('image_analyzer.capture')}
+                  Capture
                 </Button>
               </>
             ) : (
               <>
                 <Button variant="outline" onClick={handleUploadClick}>
                   <Upload className="mr-2" />
-                  {t('image_analyzer.upload_image')}
+                  Upload Image
                 </Button>
                 <Button variant="outline" onClick={handleCameraToggle}>
                   <Camera className="mr-2" />
-                   {isCameraOpen ? 'Close Camera' : t('image_analyzer.use_camera')}
+                   {isCameraOpen ? 'Close Camera' : 'Use Camera'}
                 </Button>
               </>
             )}
@@ -223,10 +221,10 @@ export default function ImageAnalyzer() {
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 animate-spin" />
-                  {t('image_analyzer.analyzing')}
+                  Analyzing...
                 </>
               ) : (
-                t('image_analyzer.analyze')
+                'Analyze'
               )}
             </Button>
           </div>
@@ -234,14 +232,14 @@ export default function ImageAnalyzer() {
           {(analysisResult || file) && !isLoading && (
               <Button variant="ghost" onClick={reset} className="w-full md:w-auto md:justify-self-center">
                 <RefreshCw className="mr-2" />
-                {t('image_analyzer.start_over')}
+                Start Over
               </Button>
           )}
 
           {isLoading && (
             <div className="flex flex-col items-center justify-center gap-4 p-8">
               <Loader2 className="h-12 w-12 animate-spin text-primary" />
-              <p className="text-muted-foreground">{t('image_analyzer.ai_is_analyzing')}</p>
+              <p className="text-muted-foreground">AI is analyzing your item...</p>
             </div>
           )}
 

@@ -1,14 +1,7 @@
-import { createI18nMiddleware } from 'next-international/middleware';
-import type { NextRequest } from 'next/server';
-
-const I18nMiddleware = createI18nMiddleware({
-  locales: ['en', 'hi', 'kn', 'ta', 'te'],
-  defaultLocale: 'en',
-  urlMappingStrategy: 'rewrite',
-});
+import { NextRequest } from 'next/server';
 
 export function middleware(request: NextRequest) {
-  return I18nMiddleware(request);
+  // Do nothing
 }
 
 export const config = {
