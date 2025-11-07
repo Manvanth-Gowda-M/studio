@@ -22,6 +22,11 @@ const ProvideEcoRecommendationsOutputSchema = z.object({
   recyclingCenterInfo: z
     .string()
     .describe('Information about nearby recycling centers (optional).'),
+  recyclingSectors: z.object({
+    household: z.string().describe("How to recycle the item in a household setting."),
+    industrial: z.string().describe("How the item is recycled in an industrial setting."),
+    other: z.string().describe("Other relevant recycling information or sectors."),
+  }).describe("Information on how the product is recycled across different sectors.")
 });
 export type ProvideEcoRecommendationsOutput = z.infer<typeof ProvideEcoRecommendationsOutputSchema>;
 
@@ -35,15 +40,11 @@ const prompt = ai.definePrompt({
   output: {schema: ProvideEcoRecommendationsOutputSchema},
   prompt: `You are an AI assistant designed to provide eco-friendly recommendations for scanned products.
 
-  Based on the product category, provide creative reuse tips and information about recycling centers.
+  Based on the product category, provide creative reuse tips, information about recycling centers, and details on how the product is recycled in different sectors.
 
   Product Category: {{{productCategory}}}
 
-  Respond with JSON in the following format:
-  {
-    "reuseTips": ["Tip 1", "Tip 2", ...],
-    "recyclingCenterInfo": "Information about recycling centers"
-  }`,
+  Provide details for household, industrial, and any other relevant recycling sectors. If information for a sector is not applicable, state that.`,
 });
 
 const provideEcoRecommendationsFlow = ai.defineFlow(

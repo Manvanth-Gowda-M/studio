@@ -6,7 +6,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Lightbulb, MapPin } from 'lucide-react';
+import { Lightbulb, MapPin, Recycle } from 'lucide-react';
 
 type Props = {
   tips: ProvideEcoRecommendationsOutput;
@@ -19,7 +19,7 @@ export default function EcoTips({ tips }: Props) {
         <CardTitle className="font-headline text-2xl">Eco Recommendations</CardTitle>
       </CardHeader>
       <CardContent>
-        <Accordion type="single" collapsible className="w-full">
+        <Accordion type="single" collapsible className="w-full" defaultValue='reuse-tips'>
           {tips.reuseTips && tips.reuseTips.length > 0 && (
             <AccordionItem value="reuse-tips">
               <AccordionTrigger className="text-lg">
@@ -36,6 +36,30 @@ export default function EcoTips({ tips }: Props) {
                 </ul>
               </AccordionContent>
             </AccordionItem>
+          )}
+          {tips.recyclingSectors && (
+             <AccordionItem value="recycling-sectors">
+             <AccordionTrigger className="text-lg">
+               <div className="flex items-center gap-2">
+                 <Recycle className="h-5 w-5 text-primary" />
+                 Recycling Sectors
+               </div>
+             </AccordionTrigger>
+             <AccordionContent className="space-y-4">
+                <div>
+                  <h4 className='font-semibold'>Household</h4>
+                  <p className="text-base text-muted-foreground">{tips.recyclingSectors.household}</p>
+                </div>
+                <div>
+                  <h4 className='font-semibold'>Industrial</h4>
+                  <p className="text-base text-muted-foreground">{tips.recyclingSectors.industrial}</p>
+                </div>
+                <div>
+                  <h4 className='font-semibold'>Other</h4>
+                  <p className="text-base text-muted-foreground">{tips.recyclingSectors.other}</p>
+                </div>
+             </AccordionContent>
+           </AccordionItem>
           )}
           {tips.recyclingCenterInfo && (
             <AccordionItem value="recycling-info">
