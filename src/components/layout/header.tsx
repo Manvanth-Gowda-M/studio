@@ -24,10 +24,7 @@ export default function Header() {
   const isAuthenticated = false;
 
   useEffect(() => {
-    const addScript = document.createElement('script');
-    addScript.setAttribute('src', '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit');
-    document.body.appendChild(addScript);
-    (window as any).googleTranslateElementInit = () => {
+    const googleTranslateElementInit = () => {
       new (window as any).google.translate.TranslateElement(
         {
           pageLanguage: 'en',
@@ -37,6 +34,21 @@ export default function Header() {
         'google_translate_element'
       );
     };
+
+    if ((window as any).google && (window as any).google.translate) {
+      // If the script is already loaded, just initialize.
+      googleTranslateElementInit();
+    } else {
+      // Define the callback function on the window object.
+      (window as any).googleTranslateElementInit = googleTranslateElementInit;
+
+      // Check if the script already exists to avoid duplicates.
+      if (!document.querySelector('script[src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"]')) {
+        const addScript = document.createElement('script');
+        addScript.setAttribute('src', '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit');
+        document.body.appendChild(addScript);
+      }
+    }
   }, []);
 
   return (
