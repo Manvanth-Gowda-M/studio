@@ -18,6 +18,7 @@ import {
 import { LayoutDashboard, LogOut, User } from 'lucide-react';
 import { EcoScanAiLogo } from '../icons';
 import { useEffect } from 'react';
+import LanguageSelector from './language-selector';
 
 export default function Header() {
   // Mock authentication state
@@ -30,19 +31,17 @@ export default function Header() {
           pageLanguage: 'en',
           includedLanguages: 'hi,kn,ta,te,ml,bn,mr,gu,pa,or,as,ur,sd,ks,mai,sa,ne',
           layout: (window as any).google.translate.TranslateElement.InlineLayout.SIMPLE,
+          autoDisplay: false,
         },
         'google_translate_element'
       );
     };
 
     if ((window as any).google && (window as any).google.translate) {
-      // If the script is already loaded, just initialize.
       googleTranslateElementInit();
     } else {
-      // Define the callback function on the window object.
       (window as any).googleTranslateElementInit = googleTranslateElementInit;
 
-      // Check if the script already exists to avoid duplicates.
       if (!document.querySelector('script[src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"]')) {
         const addScript = document.createElement('script');
         addScript.setAttribute('src', '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit');
@@ -72,7 +71,8 @@ export default function Header() {
           </Link>
         </nav>
         <div className="flex items-center gap-4">
-          <div id="google_translate_element"></div>
+          <LanguageSelector />
+          <div id="google_translate_element" className="hidden"></div>
           {isAuthenticated && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

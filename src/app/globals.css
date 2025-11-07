@@ -71,68 +71,19 @@ body {
   }
 }
 
-/* Custom styles for Google Translate Widget */
-#google_translate_element {
-  position: relative;
-  width: 2.25rem; /* w-9 */
-  height: 2.25rem; /* h-9 */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
+/* Hide the default Google Translate elements we don't need */
+.goog-te-banner-frame.skiptranslate {
+  @apply hidden !important;
 }
 
-/* The globe icon */
-#google_translate_element::before {
-  content: '🌐';
-  font-size: 1.25rem; /* text-xl */
-  cursor: pointer;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: hsl(var(--foreground) / 0.6);
-  transition: color 0.2s;
-  pointer-events: none; /* Make sure clicks go through to the underlying widget */
-}
-
-#google_translate_element:hover::before {
-  color: hsl(var(--foreground) / 0.8);
-}
-
-
-/* This is the actual Google widget, we make it transparent */
-.goog-te-gadget {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-
-/* We don't need the default google icon */
-.goog-te-gadget-icon {
-  @apply hidden;
-}
-
-/* This is the dropdown with the language name, we hide it */
-.goog-te-gadget-simple .goog-te-menu-value {
-  @apply hidden;
-}
-
-
-/* General cleanup for Google's UI */
-body > .skiptranslate {
-  @apply hidden;
+body {
+  top: 0px !important;
 }
 
 #goog-gt-tt {
   @apply hidden !important;
 }
 
-/* Fix for top bar added by google translate */
-body {
-  top: 0 !important;
+.goog-te-gadget-icon {
+    @apply hidden !important;
 }
