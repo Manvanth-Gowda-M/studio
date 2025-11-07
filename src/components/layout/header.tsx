@@ -17,35 +17,10 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { LayoutDashboard, LogOut, User } from 'lucide-react';
 import { EcoScanAiLogo } from '../icons';
-import { useEffect } from 'react';
 
 export default function Header() {
   // Mock authentication state
   const isAuthenticated = false;
-
-  useEffect(() => {
-    const googleTranslateElementInit = () => {
-      new (window as any).google.translate.TranslateElement(
-        {
-          pageLanguage: 'en',
-          includedLanguages: 'hi,kn,ta,te,ml,bn,mr,gu,pa,or,as,ur,sd,ks,mai,sa,ne',
-          layout: (window as any).google.translate.TranslateElement.InlineLayout.SIMPLE,
-          autoDisplay: false,
-        },
-        'google_translate_element'
-      );
-    };
-
-    const scriptId = 'google-translate-script';
-
-    if (!document.getElementById(scriptId)) {
-      const addScript = document.createElement('script');
-      addScript.id = scriptId;
-      addScript.src = '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-      document.body.appendChild(addScript);
-      (window as any).googleTranslateElementInit = googleTranslateElementInit;
-    }
-  }, []);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -66,9 +41,14 @@ export default function Header() {
           >
             Dashboard
           </Link>
+           <Link
+            href="/translate"
+            className="text-foreground/60 transition-colors hover:text-foreground/80"
+          >
+            Translate
+          </Link>
         </nav>
         <div className="flex items-center gap-4">
-          <div id="google_translate_element" className="notranslate"></div>
           {isAuthenticated && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
