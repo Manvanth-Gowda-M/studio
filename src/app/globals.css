@@ -24,7 +24,7 @@ body {
     --accent-foreground: 40 50% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 40 56% 85%;
+    _border: 40 56% 85%;
     --input: 40 56% 85%;
     --ring: 123 44% 39%;
     --chart-1: 123 44% 39%;
@@ -69,4 +69,29 @@ body {
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Custom styles for Google Translate Widget */
+.goog-te-gadget-simple {
+  @apply bg-transparent border-none p-0 m-0;
+}
+.goog-te-gadget-simple .goog-te-menu-value {
+  @apply text-foreground/60 transition-colors hover:text-foreground/80 font-medium text-sm flex items-center gap-1;
+}
+
+.goog-te-gadget-icon {
+  @apply hidden;
+}
+
+body > .skiptranslate {
+  @apply hidden;
+}
+
+#goog-gt-tt {
+  @apply hidden !important;
+}
+
+/* Fix for top bar added by google translate */
+body {
+  top: 0 !important;
 }

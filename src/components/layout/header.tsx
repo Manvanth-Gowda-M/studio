@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { LayoutDashboard, LogOut, User } from 'lucide-react';
+import { Globe, LayoutDashboard, LogOut, User } from 'lucide-react';
 import { EcoScanAiLogo } from '../icons';
 
 export default function Header() {
@@ -43,7 +43,7 @@ export default function Header() {
           </Link>
         </nav>
         <div className="flex items-center gap-4">
-          <div id="google_translate_element"></div>
+          <div id="google_translate_element" className="flex items-center"></div>
           {isAuthenticated && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
